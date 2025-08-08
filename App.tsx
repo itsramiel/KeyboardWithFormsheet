@@ -1,28 +1,62 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import {
+  createStaticNavigation,
+  StaticParamList,
+  useNavigation,
+} from '@react-navigation/native';
+import { View, Text, Button, TextInput } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+function HomeScreen() {
+  const navigation = useNavigation();
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Button
+        title="Go to Settings"
+        onPress={() => navigation.navigate('Settings')}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+function SettingsScreen() {
+  return (
+    <View style={{ padding: 16 }}>
+      <TextInput
+        placeholder="Type here"
+        style={{ padding: 12, borderWidth: 1, borderColor: 'black' }}
+      />
+    </View>
+  );
+}
+
+const RootStack = createNativeStackNavigator({
+  screens: {
+    Home: HomeScreen,
+    Settings: {
+      screen: SettingsScreen,
+      options: {
+        presentation: 'formSheet',
+        sheetAllowedDetents: 'fitToContents',
+      },
+    },
   },
 });
 
-export default App;
+type RootStackParamList = StaticParamList<typeof RootStack>;
+
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}
+const Navigation = createStaticNavigation(RootStack);
+
+export default function App() {
+  return (
+    <KeyboardProvider>
+      <Navigation />
+    </KeyboardProvider>
+  );
+}
